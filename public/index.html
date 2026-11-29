@@ -204,7 +204,7 @@ const LEVELS=[
   solid:[[0,12,16,2],[19,12,12,2],[24,10,3,1],[31,12,9,2],[40,9,18,5]],
   spikes:[], boxes:[], plates:[], doors:[],
   hearts:[[17,9],[25,8],[36,10],[47,7],[52,7]],
-  a:[2,11], b:[3,11], exit:[55,8], cps:[[33,11]],
+  a:[2,11], b:[6,11], exit:[55,8], cps:[[33,11]],
   signs:[{x:5,y:9,t:'◀ ▶ ilə yeri, ⤒ ilə tullan.\nBirlikdə qapıya çatın!',k:'A D / ← → ilə yeri, W / ↑ ilə tullan.\nBirlikdə qapıya çatın!'},
          {x:21,y:9,t:'Yaxın durun:\nyuxarıdakı 💗 dolur və güc verir'},
          {x:35,y:8.5,t:'Shafag daha hündür tullanır.\nElshan: tullan və ⤒ saxla, ipə dırmaş',k:'Shafag daha hündür tullanır.\nElshan: tullan və ↑ saxla, ipə dırmaş'}]},
@@ -212,14 +212,14 @@ const LEVELS=[
   solid:[[0,12,14,2],[14,13,5,1],[19,12,39,2],[27,9,3,1],[33,0,1,8]],
   spikes:[[14,12,5],[40,11,3]], boxes:[[10,11]], plates:[[22,11],[28,8]], doors:[[33,8,4]],
   hearts:[[16,9],[28,6],[37,10],[41,9],[47,10]],
-  a:[2,11], b:[3,11], exit:[54,11], cps:[[21,11]],
+  a:[2,11], b:[6,11], exit:[54,11], cps:[[21,11]],
   signs:[{x:6,y:9,t:'Elshan güclüdür:\nqutunu itələ →'},
          {x:23,y:7,t:'Qapı yalnız iki düymə\nEYNİ ANDA basılanda açılır'}]},
  {name:'Yellən!', w:56, par:100,
   solid:[[0,12,4,2],[4,10,2,4],[6,8,7,1],[20,12,22,2],[42,9,14,5]],
   spikes:[[31,11,3]], boxes:[], plates:[], doors:[],
   hearts:[[8,6],[15,15],[17,14],[25,10],[32,9],[45,7]],
-  a:[1,11], b:[2,11], exit:[53,8], cps:[[22,11],[36,11]],
+  a:[1,11], b:[3,11], exit:[53,8], cps:[[22,11],[36,11]],
   signs:[{x:9,y:5,t:'Biri kənarda dayansın,\no biri tullanıb sağa-sola yellənsin'},
          {x:24,y:7,t:'İndi o biri tullansın,\n⤒ saxlayıb ipə dırmaşsın',k:'İndi o biri tullansın,\ntullanmanı saxlayıb ipə dırmaşsın'},
          {x:33,y:8,t:'Sevgi gücü varkən\ntikanlar zərər vermir 💗'}]}
@@ -241,7 +241,7 @@ function loadLevel(n){
   L.solid.forEach(([x,y,w,h])=>{ for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) if(i>=0&&i<W&&j>=0&&j<H) grid[j*W+i]=1; });
   L.spikes.forEach(([x,y,w])=>{ for(let i=x;i<x+w;i++) grid[y*W+i]=2; });
   const A=mkPlayer(0,...L.a), B=mkPlayer(1,...L.b);
-  G={n,L,W,H,grid,p:[A,B],rope:ROPE,time:0,falls:0,love:0,power:0,hearts:0,parts:[],dieT:0,banner:2.2,
+  G={n,L,W,H,grid,p:[A,B],rope:ROPE,kissed:false,time:0,falls:0,love:0,power:0,hearts:0,parts:[],dieT:0,banner:2.2,
     boxes:L.boxes.map(([x,y])=>({x:(x+.5)*T,y:(y+1)*T-15,w:30,h:30,vx:0,vy:0,onGround:false,isP:false,home:[(x+.5)*T,(y+1)*T-15]})),
     plates:L.plates.map(([x,y])=>({x:x*T+4,y:(y+1)*T-8,w:T-8,h:8,on:false})),
     doors:L.doors.map(([x,y,h])=>({x:x*T,y:y*T,w:T,h:h*T,open:false,t:0})),
@@ -351,15 +351,27 @@ function applyPartner(){ const s=partnerSample(); if(!s) return; const P=G.p[1-M
   P.x=s.x; P.y=s.y; P.vx=s.vx; P.vy=s.vy; P.onGround=!!s.g; P.dir=s.d||0; if(s.d) P.face=s.d; P.climb=!!s.c; P.ropeL=s.rp; P.plates=s.pl||[];
   if(s.hp&&P.happy<=0) P.happy=0.6;
   if(ME===0&&s.bx) G.boxes.forEach((b,i)=>{ if(s.bx[i]){ b.x=s.bx[i][0]; b.y=s.bx[i][1]; } });
+  if(ME===1&&s.k&&!G.kissed) doKiss(true);
   if(ME===1&&s.lv!=null){ const was=G.power; G.love=s.lv; G.power=s.pw; if(was<=0&&s.pw>0) loveBurst(); G.time=s.tm; } }
+/* öpüş: hər səviyyə Shafag Elshan-ı öpəndən sonra başlayır */
+function doKiss(remote){ if(G.kissed) return; G.kissed=true; const [A,B]=G.p; A.kiss=B.kiss=1.8; G.banner=0; G.kissBanner=1.8;
+  const mx=(A.x+B.x)/2, my=(A.y+B.y)/2-10;
+  G.parts.push({kind:'emoji',e:'💋',x:mx,y:my-6,vx:0,vy:-70,life:1.4,max:1.4,c:'#fff',r:0});
+  for(let i=0;i<22;i++) part('heart',mx,my,(Math.random()-.5)*300,-Math.random()*300-40,1.1,i%3?'#FF6F9C':'#FF9DB8');
+  A.squash=B.squash=0.25; if(!remote) send('kiss',{n:G.n}); }
 function update(dt){
   partsStep(dt);
+  G.p.forEach(p=>{ if(p.kiss>0) p.kiss-=dt; }); if(G.kissBanner>0) G.kissBanner-=dt;
   if(G.banner>0) G.banner-=dt;
   const me=G.p[ME], P=G.p[1-ME];
   applyPartner(); P.blink-=dt; if(P.blink<-0.12) P.blink=2+Math.random()*3; if(P.happy>0) P.happy-=dt;
   if(state==='dying'){ G.dieT-=dt; if(G.dieT<=0) respawn(); return; }
   if(state!=='play'&&state!=='pause') return;
   const k=state==='pause'?{l:0,r:0,j:0,buf:0}:inp;
+  if(!G.kissed){ // öpüşə qədər yalnız Shafag hərəkət edir
+    stepPlayer(me,ME===0?k:{l:0,r:0,j:0,buf:0},dt); if(ME===1) G.boxes.forEach(b=>stepBox(b,dt)); stepRope(dt);
+    if(ME===0&&Math.hypot(P.x-me.x,P.y-me.y)<34&&Math.abs(P.y-me.y)<20) doKiss();
+    return; }
   if(ME===0) G.time+=dt;
   stepPlayer(me,k,dt);
   if(ME===1) G.boxes.forEach(b=>stepBox(b,dt));
@@ -379,7 +391,7 @@ function update(dt){
 
 /* ---------- hissəciklər ---------- */
 function part(kind,x,y,vx,vy,life,c){ if(RM&&kind!=='heart') return; if(G.parts.length>260) G.parts.shift(); G.parts.push({kind,x,y,vx,vy,life,max:life,c:c||'#fff',r:Math.random()*6}); }
-function partsStep(dt){ G.parts=G.parts.filter(q=>{ q.life-=dt; q.vy+=(q.kind==='dust'?200:500)*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.r+=dt*3; return q.life>0; }); }
+function partsStep(dt){ G.parts=G.parts.filter(q=>{ q.life-=dt; q.vy+=(q.kind==='dust'?200:q.kind==='emoji'?40:500)*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.r+=dt*3; return q.life>0; }); }
 
 /* ---------- qələbə ---------- */
 const fmt=s=>{ s=Math.floor(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
@@ -430,7 +442,7 @@ function drawRope(A,B){
 }
 function drawPlayer(p,o){
   const dead=state==='dying', love=G.power>0;
-  const mood=dead?'dead':love?'love':p.happy>0?'happy':(p.vy>520||(p.taut&&p.y>o.y+20))?'scared':'idle';
+  const mood=dead?'dead':(love||p.kiss>0)?'love':(p.happy>0||(!G.kissed&&p.i===1))?'happy':(p.vy>520||(p.taut&&p.y>o.y+20))?'scared':'idle';
   const sx=1+p.squash*.6, sy=1-p.squash*.6, R=15;
   ctx.save(); ctx.translate(p.x,p.y+R*(1-sy)); ctx.scale(sx,sy);
   if(love){ ctx.fillStyle='rgba(255,210,90,.35)'; ctx.beginPath(); ctx.arc(0,0,R+7+Math.sin(performance.now()/120)*2,0,7); ctx.fill(); }
@@ -492,13 +504,17 @@ function render(dt){
     G.p.forEach((p,i)=>{ const y=Math.min(G.p[0].y,G.p[1].y)-(Math.abs(G.p[0].y-G.p[1].y)<40?27:0); const yy=gap<0?y:p.y-27;
       ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.strokeText(NAMES[i],lx[i],yy); ctx.fillStyle=i?'#2F7BD9':'#D9426F'; ctx.fillText(NAMES[i],lx[i],yy); }); }
   G.parts.forEach(q=>{ const a=Math.max(0,q.life/q.max);
-    if(q.kind==='heart') drawHeart(q.x,q.y,12,q.c,a); else if(q.kind==='dust'){ ctx.fillStyle=`rgba(255,255,255,${a*.8})`; ctx.beginPath(); ctx.arc(q.x,q.y,3+(1-a)*4,0,7); ctx.fill(); }
+    if(q.kind==='emoji'){ ctx.globalAlpha=Math.min(1,a*1.5); ctx.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(q.e,q.x,q.y); ctx.globalAlpha=1; }
+    else if(q.kind==='heart') drawHeart(q.x,q.y,12,q.c,a); else if(q.kind==='dust'){ ctx.fillStyle=`rgba(255,255,255,${a*.8})`; ctx.beginPath(); ctx.arc(q.x,q.y,3+(1-a)*4,0,7); ctx.fill(); }
     else { ctx.globalAlpha=a; ctx.fillStyle=q.c; ctx.fillRect(q.x-2,q.y-2,4,4); ctx.globalAlpha=1; } });
   // ekran mətni
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(G.banner>0&&(state==='play'||state==='dying')){ const a=Math.min(1,G.banner); ctx.globalAlpha=a; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.font='italic 800 34px Poppins, system-ui, sans-serif'; ctx.shadowColor='rgba(160,40,90,.35)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4; ctx.fillStyle='#fff';
     const s=`${G.n+1} · ${G.L.name}`; ctx.fillText(s,cw/2,ch*.3); ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.globalAlpha=1; }
+  const big=(txt,a,y,sz)=>{ ctx.globalAlpha=a; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`italic 800 ${sz}px Poppins, system-ui, sans-serif`; ctx.shadowColor='rgba(160,40,90,.35)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4; ctx.fillStyle='#fff'; ctx.fillText(txt,cw/2,y); ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.globalAlpha=1; };
+  if(!G.kissed&&(state==='play'||state==='pause')&&G.banner<=0.4){ const pulse=.85+Math.sin(performance.now()/260)*.15; big(ME===0?'Elshan-ı öp 💋':'Shafag-ın öpüşü gözlənilir 😚',pulse,ch*.3,Math.min(30,cw/16)); }
+  if(G.kissBanner>0) big('Mwah! 💋 Başlayın!',Math.min(1,G.kissBanner*1.5),ch*.3,Math.min(34,cw/14));
 }
 
 /* ---------- HUD ---------- */
@@ -547,12 +563,13 @@ function netRecv(m){ if(!m||m.id===MYID||typeof m.k!=='string') return;
     case 'h': if(G&&m.n===G.n) gotHeart(m.i,true); break;
     case 'cp': if(G&&m.n===G.n) reachCp(m.i,true); break;
     case 'door': if(G&&m.n===G.n) openDoor(m.i,true); break;
+    case 'kiss': if(G&&m.n===G.n) doKiss(true); break;
     case 'win': if(G&&m.n===G.n&&state!=='menu') win({tm:+m.tm||0,fl:+m.fl||0,hs:+m.hs||0},true); break;
     case 'menu': lobby(true); break;
     case 'bye': NET.partner=null; NET.lastSeen=0; lobbyRefresh(); break; } }
 function snap(){ const me=G.p[ME], r=v=>Math.round(v*10)/10;
   const o={n:G.n,x:r(me.x),y:r(me.y),vx:Math.round(me.vx),vy:Math.round(me.vy),g:me.onGround?1:0,d:me.dir,c:me.climb?1:0,rp:Math.round(G.rope),hp:me.happy>0?1:0,pl:G.plates.map(pl=>pl.mine?1:0)};
-  if(ME===1) o.bx=G.boxes.map(b=>[Math.round(b.x),Math.round(b.y)]); else { o.lv=Math.round(G.love); o.pw=+G.power.toFixed(2); o.tm=+G.time.toFixed(1); }
+  if(ME===1) o.bx=G.boxes.map(b=>[Math.round(b.x),Math.round(b.y)]); else { o.lv=Math.round(G.love); o.pw=+G.power.toFixed(2); o.tm=+G.time.toFixed(1); o.k=G.kissed?1:0; }
   return o; }
 setInterval(()=>{ if(NET.inRoom) send('hi',hiMsg()); lobbyRefresh(); },1000);
 addEventListener('pagehide',()=>{ if(NET.inRoom) send('bye'); });
