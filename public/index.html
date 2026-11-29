@@ -100,6 +100,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
 .lv{background:var(--soft);border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700}
 .lv .n{font-size:26px;font-weight:800;line-height:1}
+.lvls.many{grid-template-columns:repeat(10,1fr);gap:6px;max-height:min(46vh,300px);overflow:auto;padding:2px}
+.lvls.many .lv{padding:8px 2px;border-radius:12px;gap:2px}
+.lvls.many .lv .n{font-size:16px}
+.lvls.many .lv .s{font-size:9px;letter-spacing:0}
+.lvls.many .lv.locked .n{font-size:13px}
+@media (max-width:520px){ .lvls.many{grid-template-columns:repeat(5,1fr)} }
 .lv .t{font-size:12px;color:var(--mute);font-weight:600;line-height:1.25}
 .lv .s{font-size:16px;letter-spacing:2px;color:#E5D3DC}
 .lv .s .on{color:var(--gold)}
@@ -214,46 +220,51 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HEART=new Path2D('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
 
 /* ---------- səviyyələr (koordinatlar xana ilə; 1 xana = 32) ---------- */
-const LEVELS=[
- {name:'İlk addımlar', w:58, par:60,
-  solid:[[0,12,16,2],[19,12,12,2],[24,10,3,1],[31,12,9,2],[40,9,18,5]],
-  spikes:[], boxes:[], plates:[], doors:[],
-  hearts:[[17,9],[25,8],[36,10],[47,7],[52,7]],
-  a:[2,11], b:[6,11], exit:[55,8], cps:[[33,11]], chest:[12,11], msg:'Səninlə hər addım daha gözəldir 💗',
-  signs:[{x:5,y:9,t:'◀ ▶ ilə yeri, ⤒ ilə tullan.\nBirlikdə qapıya çatın!',k:'A D / ← → ilə yeri, W / ↑ ilə tullan.\nBirlikdə qapıya çatın!'},
-         {x:21,y:9,t:'Yaxın durun:\nyuxarıdakı 💗 dolur və güc verir'},
-         {x:35,y:8.5,t:'Shafag daha hündür tullanır.\nElshan: tullan və ⤒ saxla, ipə dırmaş',k:'Shafag daha hündür tullanır.\nElshan: tullan və ↑ saxla, ipə dırmaş'}]},
- {name:'Qutu və qapı', w:58, par:90,
-  solid:[[0,12,14,2],[14,13,5,1],[19,12,39,2],[27,9,3,1],[33,0,1,8]],
-  spikes:[[14,12,5],[40,11,3]], boxes:[[10,11]], plates:[[22,11],[28,8]], doors:[[33,8,4]],
-  hearts:[[16,9],[28,6],[37,10],[41,9],[47,10]],
-  a:[2,11], b:[6,11], exit:[54,11], cps:[[21,11]], chest:[36,11], msg:'Birlikdə aça bilmədiyimiz qapı yoxdur 🔐',
-  signs:[{x:6,y:9,t:'Elshan güclüdür:\nqutunu itələ →'},
-         {x:23,y:7,t:'Qapı yalnız iki düymə\nEYNİ ANDA basılanda açılır'}]},
- {name:'Yellən!', w:56, par:100,
-  solid:[[0,12,4,2],[4,10,2,4],[6,8,7,1],[20,12,22,2],[42,9,14,5]],
-  spikes:[[31,11,3]], boxes:[], plates:[], doors:[],
-  hearts:[[8,6],[15,15],[17,14],[25,10],[32,9],[45,7]],
-  a:[1,11], b:[3,11], exit:[53,8], cps:[[22,11],[36,11]], chest:[25,11], msg:'Yıxılsan da, ipin o biri ucunda mən varam 🤝',
-  signs:[{x:9,y:5,t:'Biri kənarda dayansın,\no biri tullanıb sağa-sola yellənsin'},
-         {x:24,y:7,t:'İndi o biri tullansın,\n⤒ saxlayıb ipə dırmaşsın',k:'İndi o biri tullansın,\ntullanmanı saxlayıb ipə dırmaşsın'},
-         {x:33,y:8,t:'Sevgi gücü varkən\ntikanlar zərər vermir 💗'}]},
- {name:'Lift', w:60, par:110,
-  solid:[[0,12,8,2],[22,12,11,2],[33,6,27,8]],
-  spikes:[], boxes:[], plates:[], doors:[],
-  mps:[{cx:12,y:12,w:3,ax:2.5,per:4,ph:0},{cx:18,y:12,w:3,ax:2.5,per:4,ph:Math.PI}],
-  lift:{x:30,w:3,y0:12,y1:6},
-  hearts:[[12,9],[18,9],[25,10],[31,4],[45,4]],
-  a:[2,11], b:[5,11], exit:[57,5], cps:[[24,11],[36,5]], chest:[27,11], msg:'Səninlə göylərə qədər qalxaram ☁️',
-  signs:[{x:4,y:8,t:'Platformalar hərəkət edir:\nvaxtında tullanın'},
-         {x:27,y:7,t:'Lift yalnız ikiniz\nüstündə olanda qalxır'}]},
- {name:'Qaranlıq', w:56, par:110, dark:true,
-  solid:[[0,12,10,2],[12,12,8,2],[22,11,6,3],[30,12,10,2],[42,10,14,4]],
-  spikes:[[14,11,2],[33,11,3]], boxes:[], plates:[], doors:[],
-  hearts:[[11,9],[16,9],[25,8],[35,9],[47,8]],
-  a:[2,11], b:[5,11], exit:[53,9], cps:[[24,10],[36,11]], chest:[46,9], msg:'Ən qaranlıq yerdə də işığım sənsən ✨',
-  signs:[{x:5,y:8,t:'Fənər Shafag-dadır.\nElshan, ondan aralı düşmə!'}]}
-];
+/* 50 qısa bölüm: hər bölüm hazır parçalardan qurulur; eyni nömrə hər iki telefonda eyni bölümü verir */
+const CHEST_MSGS=['Səninlə hər addım daha gözəldir 💗','Birlikdə aça bilmədiyimiz qapı yoxdur 🔐','Yıxılsan da, ipin o biri ucunda mən varam 🤝','Səninlə göylərə qədər qalxaram ☁️','Ən qaranlıq yerdə də işığım sənsən ✨','Gülüşün mənim ən sevdiyim mənzərədir 😊','Hər səviyyəni səninlə keçmək istəyirəm 🎮','My Shayla, sən mənim ən gözəl komandamsan 💞','Əlini heç vaxt buraxmayacağam 🫶','50 bölüm bitdi, amma bizim hekayəmiz davam edir 💗'];
+const INTRO_NAMES=['İlk addımlar','Dırmaş','Tikanlar','Qutu','Qapı','Platformalar','Yellən!','Lift','Hamısı birlikdə','Qaranlıq'];
+const NICE_NAMES=['Ürək yolu','Sevgi körpüsü','Əl-ələ','Şirin yol','Gizli bağ','Bulud üstü','Qırmızı ip','Gülüş yolu','İki ürək','Mavi göy','Çəhrayı dünya','Sonsuz ip','Ulduz yolu','Bal kimi','Sevgi dağı','Birlikdə uç','Kiçik sirr','Böyük ürək','Şəfəq vaxtı','Gecə gəzintisi'];
+function rng(seed){ let a=seed*2654435761>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function genLevel(n){ // n: 0..49
+  const R=rng(n+101), L={solid:[],spikes:[],boxes:[],plates:[],doors:[],hearts:[],cps:[],mps:[],signs:[],dark:(n+1)%10===0};
+  let ox=0, gy=12, used={};
+  const ground=(x,w,top)=>L.solid.push([x,top,w,14-top]);
+  const heart=(x,y)=>L.hearts.push([x,y]);
+  const sign=(x,y,t,k)=>L.signs.push({x,y,t,k});
+  const C={
+    flat(){ const w=3+Math.floor(R()*2); ground(ox,w,gy); heart(ox+Math.floor(w/2),gy-3); ox+=w; },
+    gap(){ const g=n<3?2:2+Math.floor(R()*2); ground(ox,2,gy); heart(ox+2+Math.floor(g/2),gy-3); ox+=2+g; },
+    up2(){ ground(ox,3,gy); gy-=2; ground(ox+3,3,gy); heart(ox+4,gy-2); ox+=6; },
+    up3(intro){ ground(ox,3,gy); gy-=3; ground(ox+3,4,gy); heart(ox+5,gy-2); if(intro) sign(ox+1.5,gy-1.5,'Shafag hündür tullanır.\nElshan: tullan və ⤒ saxla, ipə dırmaş','Shafag hündür tullanır.\nElshan: tullan və ↑ saxla, ipə dırmaş'); ox+=7; },
+    down(){ ground(ox,3,gy); gy+=2; ground(ox+3,3,gy); ox+=6; },
+    spikes(intro){ const k=2+Math.floor(R()*2); ground(ox,4+k,gy); L.spikes.push([ox+2,gy-1,k]); heart(ox+2+Math.floor(k/2),gy-3); if(intro) sign(ox+3,gy-5,'Tikanlardan tullanın!\nSevgi gücü varkən zərər vermir 💗'); ox+=4+k; },
+    box(intro){ ground(ox,5,gy); L.boxes.push([ox+1,gy-1]); L.solid.push([ox+5,gy+1,5,13-gy]); L.spikes.push([ox+5,gy,5]); ground(ox+10,3,gy); heart(ox+7,gy-3); if(intro) sign(ox+3,gy-4,'Elshan güclüdür:\nqutunu çuxura itələ →'); ox+=13; },
+    door(intro){ ground(ox,12,gy); L.plates.push([ox+2,gy-1]); L.solid.push([ox+6,gy-3,3,1]); L.plates.push([ox+7,gy-4]); L.solid.push([ox+10,0,1,gy-4]); L.doors.push([ox+10,gy-4,4]); heart(ox+7,gy-6); if(intro) sign(ox+4,gy-7,'Qapı yalnız iki düymə\nEYNİ ANDA basılanda açılır'); ox+=12; },
+    swing(intro){ ground(ox,2,gy); L.solid.push([ox+2,gy-2,2,16-gy]); L.solid.push([ox+4,gy-4,7,1]); heart(ox+13,gy+3); if(intro) sign(ox+7,gy-8,'Biri kənarda dayansın, o biri tullanıb\nyellənsin, sonra ⤒ saxlayıb dırmaşsın','Biri kənarda dayansın, o biri tullanıb\nyellənsin, sonra tullanmanı saxlayıb dırmaşsın'); ox+=18; },
+    mplat(intro){ ground(ox,2,gy); L.mps.push({cx:ox+6,y:gy,w:3,ax:2.5,per:4,ph:0},{cx:ox+12,y:gy,w:3,ax:2.5,per:4,ph:Math.PI}); heart(ox+9,gy-3); if(intro) sign(ox+5,gy-5,'Platformalar hərəkət edir:\nvaxtında tullanın'); ox+=16; },
+    lift(intro){ ground(ox,8,gy); L.lift={x:ox+5,w:3,y0:gy,y1:gy-6}; if(intro) sign(ox+3,gy-4,'Lift yalnız ikiniz\nüstündə olanda qalxır'); gy-=6; ground(ox+8,3,gy); heart(ox+9,gy-2); ox+=11; }
+  };
+  const ok={flat:()=>true,gap:()=>true,up2:()=>gy-2>=6,up3:()=>gy-3>=6,down:()=>gy+2<=12,spikes:()=>true,box:()=>true,door:()=>!used.door&&gy>=8,swing:()=>gy-4>=5&&!used.swing,mplat:()=>!used.mplat,lift:()=>!used.lift&&gy>=10};
+  const INTRO=[['gap','flat','gap'],['up3','gap','down'],['spikes','gap','up2'],['box','flat','spikes'],['door','gap','flat'],['mplat','flat','gap'],['swing','flat','spikes'],['lift','down','down'],['box','door','gap'],['gap','spikes','up2']];
+  const introKey=['','up3','spikes','box','door','mplat','swing','lift','',''][n]||'';
+  let plan;
+  if(n<10) plan=INTRO[n];
+  else { const cnt=n<30?3:4, pool=['gap','gap','flat','up2','up3','down','spikes','spikes','box','door','swing','mplat','lift']; plan=[];
+    for(let k=0;k<cnt;k++){ let c, tries=0; do{ c=pool[Math.floor(R()*pool.length)]; tries++; }while(tries<30&&(!ok[c]()||c===plan[k-1])); if(!ok[c]()) c=gy<12?'down':'gap'; plan.push(c); used[c]=1; if(c==='lift'){ gy-=6; } else if(c==='up2') gy-=2; else if(c==='up3') gy-=3; else if(c==='down') gy+=2; }
+    gy=12; used={}; }
+  // başlanğıc: öpüş üçün Elshan bir az aralıda
+  ground(ox,6,gy); L.a=[ox+1,gy-1]; L.b=[ox+4,gy-1];
+  if(n===0) sign(ox+3,gy-4,'◀ ▶ ilə yeri, ⤒ ilə tullan.\nBirlikdə qapıya çatın!','A D / ← → ilə yeri, W / ↑ ilə tullan.\nBirlikdə qapıya çatın!');
+  ox+=6;
+  plan.forEach((c,k)=>{ if(k===Math.floor(plan.length/2)&&k>0) L.cps.push([ox+1,gy-1]); used[c]=1; C[c](c===introKey); });
+  // son: (5-ci bölümlərdə ürək sandığı) və çıxış
+  ground(ox,6,gy); if((n+1)%5===0){ L.chest=[ox+1,gy-1]; L.msg=CHEST_MSGS[(n+1)/5-1]; } L.exit=[ox+4,gy-1]; ox+=6;
+  L.w=ox; L.par=Math.round(14+plan.length*9+(L.dark?8:0));
+  L.name=n<10?INTRO_NAMES[n]:L.dark?'Qaranlıq '+((n+1)/10):NICE_NAMES[(n-10)%NICE_NAMES.length];
+  if(L.dark) L.signs.push({x:3,y:L.a[1]-3,t:'Fənər Shafag-dadır.\nElshan, ondan aralı düşmə!'});
+  if(!L.lift) delete L.lift;
+  return L; }
+const LEVELS=Array.from({length:50},(_,i)=>genLevel(i));
 
 /* ---------- vəziyyət ---------- */
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
@@ -261,9 +272,12 @@ const NAMES=['Shafag','Elshan'];
 let G=null, state='menu', camX=0, camY=0, ME=0;
 const inp={l:0,r:0,j:0,h:0,buf:0};
 const NOIN={l:0,r:0,j:0,h:0,buf:0};
-const save={stars:{},code:'',role:-1,st:{kiss:0,hug:0,hearts:0,secs:0,levels:0,chests:0}};
+const save={stars:{},s50:{},code:'',role:-1,st:{kiss:0,hug:0,hearts:0,secs:0,levels:0,chests:0}};
 try{ Object.assign(save,JSON.parse(localStorage.getItem('ipli.on.v1')||'{}')); }catch(e){}
 const persist=()=>{ try{ localStorage.setItem('ipli.on.v1',JSON.stringify(save)); }catch(e){} };
+save.s50=save.s50||{};
+const myMax=()=>{ let m=-1; Object.keys(save.s50).forEach(k=>{ if(save.s50[k]>0) m=Math.max(m,+k); }); return m; };
+const unlocked=()=>Math.min(LEVELS.length-1,Math.max(myMax(),NET.pmx??-1)+1);
 save.st=Object.assign({kiss:0,hug:0,hearts:0,secs:0,levels:0,chests:0},save.st||{});
 const stat=(k,v=1)=>{ save.st[k]=(save.st[k]||0)+v; if(k!=='secs') persist(); };
 
@@ -485,7 +499,7 @@ function win(m,remote){
   if(state==='win') return;
   if(!remote){ m={tm:+G.time.toFixed(1),fl:G.falls,hs:G.hearts}; send('win',{n:G.n,...m}); }
   state='win'; stat('levels'); const all=m.hs===G.hs.length, fast=m.tm<=G.L.par, st=1+(all?1:0)+(fast?1:0);
-  save.stars[G.n]=Math.max(save.stars[G.n]||0,st); persist();
+  save.s50[G.n]=Math.max(save.s50[G.n]||0,st); persist();
   document.getElementById('wstars').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'on':''}">★</span>`).join('');
   document.getElementById('wstats').innerHTML=`<span>⏱ ${fmt(m.tm)} / ${fmt(G.L.par)}</span><span>💖 ${m.hs}/${G.hs.length}</span><span>Yıxılma: ${m.fl}</span>`;
   const last=G.n===LEVELS.length-1;
@@ -658,7 +672,7 @@ async function netOpen(name){ netClose();
 function netClose(){ if(NET.close) NET.close(); NET.send=null; NET.close=null; NET.partner=null; NET.lastSeen=0; NET.inRoom=false; NET.buf=[]; }
 function send(k,o={}){ if(NET.send) NET.send({...o,k,id:MYID,r:ME}); }
 const inLobby=()=>state==='menu'||state==='lobby';
-const hiMsg=()=>({j:NET.joinedAt,st:inLobby()?'menu':'game',n:G&&!inLobby()?G.n:-1});
+const hiMsg=()=>({j:NET.joinedAt,st:inLobby()?'menu':'game',n:G&&!inLobby()?G.n:-1,mx:myMax()});
 const online=()=>NET.partner&&Date.now()-NET.lastSeen<4000;
 function netRecv(m){ if(!m||m.id===MYID||typeof m.k!=='string') return;
   if(m.k==='hi'||m.k==='s'){
@@ -668,7 +682,7 @@ function netRecv(m){ if(!m||m.id===MYID||typeof m.k!=='string') return;
     const fresh=!online(); NET.partner=m.id; NET.lastSeen=Date.now(); if(fresh){ send('hi',hiMsg()); lobbyRefresh(); }
   } else { if(m.id!==NET.partner) return; NET.lastSeen=Date.now(); }
   switch(m.k){
-    case 'hi': NET.pst=m.st; // tərəfdaş səhifəni yeniləyib otağa qayıdıbsa, eyni səviyyə ikiniz üçün yenidən başlayır
+    case 'hi': NET.pst=m.st; if(typeof m.mx==='number'&&m.mx!==NET.pmx){ NET.pmx=m.mx; lobKey=''; } // tərəfdaş səhifəni yeniləyib otağa qayıdıbsa, eyni səviyyə ikiniz üçün yenidən başlayır
       if(m.st==='menu'&&!inLobby()){ NET.menuSince=NET.menuSince||Date.now(); if(Date.now()-NET.menuSince>1500){ NET.menuSince=0; start(G.n); } } else NET.menuSince=0; lobbyRefresh(); break;
     case 's': if(G&&state!=='menu'&&m.n===G.n) pushSnap(m); break;
     case 'start': if(typeof m.n==='number'&&LEVELS[m.n]) start(m.n,true); break;
@@ -696,15 +710,16 @@ function show(id){ ['menu','pause','win'].forEach(s=>scr(s).hidden=s!==id); cons
 function joinView(err){ state='menu'; scr('join').hidden=false; scr('lobby').hidden=true; scr('jerr').textContent=err||''; show('menu'); if(!G) loadLevel(0); }
 function lobby(remote){ if(!remote&&NET.inRoom) send('menu'); state='lobby'; scr('join').hidden=true; scr('lobby').hidden=false; buildLevels(); lobbyRefresh(); show('menu'); }
 let lobKey='';
-function lobbyRefresh(){ if(state!=='lobby') { netMsg(); return; } const on=!!online(), k=on+'|'+NET.pst; if(k===lobKey) return; lobKey=k;
+function lobbyRefresh(){ if(state!=='lobby') { netMsg(); return; } const on=!!online(), k=on+'|'+NET.pst+'|'+unlocked(); if(k===lobKey) return; lobKey=k;
   scr('lstat').innerHTML=on?`<span class="dot on"></span>${NAMES[1-ME]} qoşuldu 💞<small>Səviyyəni seçin. İstənilən biriniz başlada bilər.</small>`:`<span class="dot"></span>${NAMES[1-ME]} gözlənilir…<small>O da eyni gizli kodu yazıb ${NAMES[1-ME]} personajını seçsin.</small>`;
-  scr('lvls').querySelectorAll('[data-l]').forEach(b=>{ b.disabled=!on||b.dataset.lock==='1'; }); loveStats(); }
+  const U=unlocked(); scr('lvls').querySelectorAll('[data-l]').forEach(b=>{ const i=+b.dataset.l, lock=i>U; b.disabled=!on||lock; b.classList.toggle('locked',lock); b.querySelector('.n').textContent=lock?'🔒':i+1; }); loveStats(); }
 function loveStats(){ const S=save.st, m=Math.floor(S.secs/60), h=Math.floor(m/60), tm=h?`${h} saat ${m%60} dəq`:`${m} dəq`;
   scr('lovestats').innerHTML=`<span>💋 ${S.kiss} öpüş</span><span>🤗 ${S.hug} qucaqlaşma</span><span>💖 ${S.hearts} ürək</span><span>💌 ${S.chests} sandıq</span><span>⏱ ${tm} birlikdə</span>`; }
 function buildLevels(){ lobKey=''; loveStats();
-  scr('lvls').style.gridTemplateColumns=`repeat(${LEVELS.length},1fr)`;
-  scr('lvls').innerHTML=LEVELS.map((L,i)=>{ const st=save.stars[i]||0, lock=false;
-    return `<button type="button" class="lv" data-l="${i}" data-lock="${lock?1:0}"><span class="n">${lock?'🔒':i+1}</span><span class="t">${L.name}</span><span class="s">${[0,1,2].map(j=>`<span class="${j<st?'on':''}">★</span>`).join('')}</span></button>`; }).join('');
+  scr('lvls').classList.add('many');
+  scr('lvls').innerHTML=LEVELS.map((L,i)=>{ const st=save.s50[i]||0;
+    return `<button type="button" class="lv" data-l="${i}" title="${L.name}"><span class="n">${i+1}</span><span class="s">${[0,1,2].map(j=>`<span class="${j<st?'on':''}">★</span>`).join('')}</span></button>`; }).join('');
+  const U=unlocked(), cur=scr('lvls').querySelector(`[data-l="${U}"]`); if(cur) requestAnimationFrame(()=>cur.scrollIntoView({block:'nearest'}));
   scr('lvls').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l)); }
 function start(n,remote){ loadLevel(n); NET.buf=[]; state='play'; hudKey=''; scr('lvname').textContent=`${n+1} · ${LEVELS[n].name}`; inp.l=inp.r=inp.j=0; inp.buf=0;
   if(!remote) send('start',{n}); show(null); hud(); }
