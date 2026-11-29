@@ -142,8 +142,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     <div id="join">
       <div class="field"><label for="code">Gizli kod</label><input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Yalnız ikinizin bildiyi söz"></div>
       <div class="roles" role="radiogroup" aria-label="Personaj">
-        <button type="button" class="role" data-role="0" role="radio"><span class="blob pk"></span>Çəhrayı<small>Hündür tullanır</small></button>
-        <button type="button" class="role" data-role="1" role="radio"><span class="blob bl"></span>Mavi<small>Güclüdür, qutu itələyir</small></button>
+        <button type="button" class="role" data-role="0" role="radio"><span class="blob pk"></span>Shafag<small>Çəhrayı · hündür tullanır</small></button>
+        <button type="button" class="role" data-role="1" role="radio"><span class="blob bl"></span>Elshan<small>Mavi · güclüdür, qutu itələyir</small></button>
       </div>
       <p class="err" id="jerr" aria-live="polite"></p>
       <div class="acts" style="margin-top:6px"><button type="button" class="btn main" id="joinBtn">Qoşul</button></div>
@@ -207,13 +207,13 @@ const LEVELS=[
   a:[2,11], b:[3,11], exit:[55,8], cps:[[33,11]],
   signs:[{x:5,y:9,t:'◀ ▶ ilə yeri, ⤒ ilə tullan.\nBirlikdə qapıya çatın!',k:'A D / ← → ilə yeri, W / ↑ ilə tullan.\nBirlikdə qapıya çatın!'},
          {x:21,y:9,t:'Yaxın durun:\nyuxarıdakı 💗 dolur və güc verir'},
-         {x:35,y:8.5,t:'Çəhrayı daha hündür tullanır.\nMavi: tullan və ⤒ saxla, ipə dırmaş',k:'Çəhrayı daha hündür tullanır.\nMavi: tullan və ↑ saxla, ipə dırmaş'}]},
+         {x:35,y:8.5,t:'Shafag daha hündür tullanır.\nElshan: tullan və ⤒ saxla, ipə dırmaş',k:'Shafag daha hündür tullanır.\nElshan: tullan və ↑ saxla, ipə dırmaş'}]},
  {name:'Qutu və qapı', w:58, par:90,
   solid:[[0,12,14,2],[14,13,5,1],[19,12,39,2],[27,9,3,1],[33,0,1,8]],
   spikes:[[14,12,5],[40,11,3]], boxes:[[10,11]], plates:[[22,11],[28,8]], doors:[[33,8,4]],
   hearts:[[16,9],[28,6],[37,10],[41,9],[47,10]],
   a:[2,11], b:[3,11], exit:[54,11], cps:[[21,11]],
-  signs:[{x:6,y:9,t:'Mavi güclüdür:\nqutunu itələ →'},
+  signs:[{x:6,y:9,t:'Elshan güclüdür:\nqutunu itələ →'},
          {x:23,y:7,t:'Qapı yalnız iki düymə\nEYNİ ANDA basılanda açılır'}]},
  {name:'Yellən!', w:56, par:100,
   solid:[[0,12,4,2],[4,10,2,4],[6,8,7,1],[20,12,22,2],[42,9,14,5]],
@@ -227,6 +227,7 @@ const LEVELS=[
 
 /* ---------- vəziyyət ---------- */
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const NAMES=['Shafag','Elshan'];
 let G=null, state='menu', camX=0, camY=0, ME=0;
 const inp={l:0,r:0,j:0,buf:0};
 const save={stars:{},code:'',role:-1};
@@ -484,7 +485,12 @@ function render(dt){
   // qutular
   G.boxes.forEach(b=>{ const x=b.x-b.w/2, y=b.y-b.h/2; ctx.fillStyle='#D9A066'; rr(x,y,b.w,b.h,5); ctx.fill(); ctx.strokeStyle='#A9733F'; ctx.lineWidth=3; ctx.strokeRect(x+5,y+5,b.w-10,b.h-10); ctx.beginPath(); ctx.moveTo(x+6,y+6); ctx.lineTo(x+b.w-6,y+b.h-6); ctx.stroke(); });
   drawRope(A,B); drawPlayer(A,B); drawPlayer(B,A);
-  { const me=G.p[ME]; ctx.font='700 11px Poppins, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillStyle=ME?'#2F7BD9':'#D9426F'; ctx.fillText('Sən',me.x,me.y-24); }
+  // adlar başların üstündə
+  ctx.font='700 12px Poppins, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineJoin='round';
+  { const lx=G.p.map(p=>p.x), wd=NAMES.map(n=>ctx.measureText(n).width), L=G.p[0].x<=G.p[1].x?0:1, R=1-L, gap=lx[R]-lx[L]-(wd[L]+wd[R])/2-6;
+    if(gap<0){ lx[L]+=gap/2; lx[R]-=gap/2; } // yaxın olanda adlar üst-üstə düşməsin
+    G.p.forEach((p,i)=>{ const y=Math.min(G.p[0].y,G.p[1].y)-(Math.abs(G.p[0].y-G.p[1].y)<40?27:0); const yy=gap<0?y:p.y-27;
+      ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.strokeText(NAMES[i],lx[i],yy); ctx.fillStyle=i?'#2F7BD9':'#D9426F'; ctx.fillText(NAMES[i],lx[i],yy); }); }
   G.parts.forEach(q=>{ const a=Math.max(0,q.life/q.max);
     if(q.kind==='heart') drawHeart(q.x,q.y,12,q.c,a); else if(q.kind==='dust'){ ctx.fillStyle=`rgba(255,255,255,${a*.8})`; ctx.beginPath(); ctx.arc(q.x,q.y,3+(1-a)*4,0,7); ctx.fill(); }
     else { ctx.globalAlpha=a; ctx.fillStyle=q.c; ctx.fillRect(q.x-2,q.y-2,4,4); ctx.globalAlpha=1; } });
@@ -508,7 +514,7 @@ function hud(){ if(!G||state==='menu') return; const k=[Math.round(G.love),G.pow
 const SB_URL='https://kwvimdqwnjhqhkpvuybv.supabase.co', SB_KEY='sb_publishable_FfhjS4CtiI0x1h7iA4BY_g_fO9YhMhP';
 const MYID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const NET={send:null,close:null,partner:null,lastSeen:0,joinedAt:0,buf:[],pst:'',inRoom:false};
-const NAMES=['Çəhrayı','Mavi'];
+
 async function roomName(code){ const txt='ipli-ikilik:'+code.trim().toLowerCase();
   try{ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt)); return 'ipli-'+[...new Uint8Array(d)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join(''); }
   catch(e){ let h1=0x811c9dc5,h2=0x1234567; for(const ch of txt){ const c=ch.codePointAt(0); h1=Math.imul(h1^c,16777619); h2=Math.imul(h2+c,2654435761); } return 'ipli-'+(h1>>>0).toString(16)+(h2>>>0).toString(16); } }
@@ -558,7 +564,7 @@ function joinView(err){ state='menu'; scr('join').hidden=false; scr('lobby').hid
 function lobby(remote){ if(!remote&&NET.inRoom) send('menu'); state='lobby'; scr('join').hidden=true; scr('lobby').hidden=false; buildLevels(); lobbyRefresh(); show('menu'); }
 let lobKey='';
 function lobbyRefresh(){ if(state!=='lobby') { netMsg(); return; } const on=!!online(), k=on+'|'+NET.pst; if(k===lobKey) return; lobKey=k;
-  scr('lstat').innerHTML=on?`<span class="dot on"></span>${NAMES[1-ME]} qoşuldu 💞<small>Səviyyəni seçin. İstənilən biriniz başlada bilər.</small>`:`<span class="dot"></span>${NAMES[1-ME]} gözlənilir…<small>O da eyni gizli kodu yazıb ${NAMES[1-ME].toLowerCase()} personajı seçsin.</small>`;
+  scr('lstat').innerHTML=on?`<span class="dot on"></span>${NAMES[1-ME]} qoşuldu 💞<small>Səviyyəni seçin. İstənilən biriniz başlada bilər.</small>`:`<span class="dot"></span>${NAMES[1-ME]} gözlənilir…<small>O da eyni gizli kodu yazıb ${NAMES[1-ME]} personajını seçsin.</small>`;
   scr('lvls').querySelectorAll('[data-l]').forEach(b=>{ b.disabled=!on||b.dataset.lock==='1'; }); }
 function buildLevels(){ lobKey='';
   scr('lvls').innerHTML=LEVELS.map((L,i)=>{ const st=save.stars[i]||0, lock=false;
