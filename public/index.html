@@ -56,6 +56,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .r0 .pb.on{background:var(--pink);color:#fff}
 .r1 .pb.on{background:var(--blue);color:#fff}
 .pb.j{width:84px;height:84px;margin-bottom:0}
+.pb.h{width:56px;height:56px;font-size:24px;margin-bottom:10px}
+#emo{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:6px;background:rgba(255,255,255,.55);padding:6px;border-radius:999px;box-shadow:0 8px 18px -12px rgba(59,35,64,.6)}
+#emo button{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.75);font-size:22px;line-height:1;touch-action:manipulation;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#emo button:active{transform:scale(.9)}
+#toast{position:fixed;z-index:7;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);max-width:min(88vw,460px);background:#fff;border-radius:18px;padding:12px 18px;box-shadow:0 18px 40px -18px rgba(160,40,90,.6);display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;line-height:1.35;animation:tpop .4s cubic-bezier(.3,1.4,.5,1)}
+#toast .tico{font-size:26px}
+@keyframes tpop{from{opacity:0;transform:translate(-50%,-10px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+.lovestats{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lovestats span{background:var(--soft);border-radius:10px;padding:5px 10px;font-variant-numeric:tabular-nums}
 #netmsg{position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#fff;border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 10px 24px -14px rgba(59,35,64,.6);white-space:nowrap}
 .field{display:flex;flex-direction:column;gap:6px;text-align:left;margin:18px 0 0}
 .field label{font-weight:700;font-size:13px;color:var(--mute)}
@@ -129,9 +138,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     <button type="button" class="pb" data-k="r" aria-label="Sağa">▶</button>
   </div>
   <div class="side">
+    <button type="button" class="pb h" data-k="h" aria-label="Əl tut">🫶</button>
     <button type="button" class="pb j" data-k="j" aria-label="Tullan">⤒</button>
   </div>
 </div>
+<div id="emo" hidden>
+  <button type="button" data-e="😘" aria-label="Öpüş">😘</button><button type="button" data-e="❤️" aria-label="Ürək">❤️</button><button type="button" data-e="😂" aria-label="Gülmək">😂</button><button type="button" data-e="😡" aria-label="Hirsli">😡</button>
+</div>
+<div id="toast" hidden><span class="tico">💌</span><span id="toasttxt"></span></div>
 <div id="netmsg" hidden>Tərəfdaş gözlənilir…</div>
 
 <div class="scr" id="menu">
@@ -151,6 +165,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     </div>
     <div id="lobby" hidden>
       <p class="lstat" id="lstat"></p>
+      <p class="lovestats" id="lovestats"></p>
       <div class="lvls" id="lvls"></div>
       <button type="button" class="linkbtn" id="leave">Otaqdan çıx</button>
     </div>
@@ -204,7 +219,7 @@ const LEVELS=[
   solid:[[0,12,16,2],[19,12,12,2],[24,10,3,1],[31,12,9,2],[40,9,18,5]],
   spikes:[], boxes:[], plates:[], doors:[],
   hearts:[[17,9],[25,8],[36,10],[47,7],[52,7]],
-  a:[2,11], b:[6,11], exit:[55,8], cps:[[33,11]],
+  a:[2,11], b:[6,11], exit:[55,8], cps:[[33,11]], chest:[12,11], msg:'Səninlə hər addım daha gözəldir 💗',
   signs:[{x:5,y:9,t:'◀ ▶ ilə yeri, ⤒ ilə tullan.\nBirlikdə qapıya çatın!',k:'A D / ← → ilə yeri, W / ↑ ilə tullan.\nBirlikdə qapıya çatın!'},
          {x:21,y:9,t:'Yaxın durun:\nyuxarıdakı 💗 dolur və güc verir'},
          {x:35,y:8.5,t:'Shafag daha hündür tullanır.\nElshan: tullan və ⤒ saxla, ipə dırmaş',k:'Shafag daha hündür tullanır.\nElshan: tullan və ↑ saxla, ipə dırmaş'}]},
@@ -212,27 +227,45 @@ const LEVELS=[
   solid:[[0,12,14,2],[14,13,5,1],[19,12,39,2],[27,9,3,1],[33,0,1,8]],
   spikes:[[14,12,5],[40,11,3]], boxes:[[10,11]], plates:[[22,11],[28,8]], doors:[[33,8,4]],
   hearts:[[16,9],[28,6],[37,10],[41,9],[47,10]],
-  a:[2,11], b:[6,11], exit:[54,11], cps:[[21,11]],
+  a:[2,11], b:[6,11], exit:[54,11], cps:[[21,11]], chest:[36,11], msg:'Birlikdə aça bilmədiyimiz qapı yoxdur 🔐',
   signs:[{x:6,y:9,t:'Elshan güclüdür:\nqutunu itələ →'},
          {x:23,y:7,t:'Qapı yalnız iki düymə\nEYNİ ANDA basılanda açılır'}]},
  {name:'Yellən!', w:56, par:100,
   solid:[[0,12,4,2],[4,10,2,4],[6,8,7,1],[20,12,22,2],[42,9,14,5]],
   spikes:[[31,11,3]], boxes:[], plates:[], doors:[],
   hearts:[[8,6],[15,15],[17,14],[25,10],[32,9],[45,7]],
-  a:[1,11], b:[3,11], exit:[53,8], cps:[[22,11],[36,11]],
+  a:[1,11], b:[3,11], exit:[53,8], cps:[[22,11],[36,11]], chest:[25,11], msg:'Yıxılsan da, ipin o biri ucunda mən varam 🤝',
   signs:[{x:9,y:5,t:'Biri kənarda dayansın,\no biri tullanıb sağa-sola yellənsin'},
          {x:24,y:7,t:'İndi o biri tullansın,\n⤒ saxlayıb ipə dırmaşsın',k:'İndi o biri tullansın,\ntullanmanı saxlayıb ipə dırmaşsın'},
-         {x:33,y:8,t:'Sevgi gücü varkən\ntikanlar zərər vermir 💗'}]}
+         {x:33,y:8,t:'Sevgi gücü varkən\ntikanlar zərər vermir 💗'}]},
+ {name:'Lift', w:60, par:110,
+  solid:[[0,12,8,2],[22,12,11,2],[33,6,27,8]],
+  spikes:[], boxes:[], plates:[], doors:[],
+  mps:[{cx:12,y:12,w:3,ax:2.5,per:4,ph:0},{cx:18,y:12,w:3,ax:2.5,per:4,ph:Math.PI}],
+  lift:{x:30,w:3,y0:12,y1:6},
+  hearts:[[12,9],[18,9],[25,10],[31,4],[45,4]],
+  a:[2,11], b:[5,11], exit:[57,5], cps:[[24,11],[36,5]], chest:[27,11], msg:'Səninlə göylərə qədər qalxaram ☁️',
+  signs:[{x:4,y:8,t:'Platformalar hərəkət edir:\nvaxtında tullanın'},
+         {x:27,y:7,t:'Lift yalnız ikiniz\nüstündə olanda qalxır'}]},
+ {name:'Qaranlıq', w:56, par:110, dark:true,
+  solid:[[0,12,10,2],[12,12,8,2],[22,11,6,3],[30,12,10,2],[42,10,14,4]],
+  spikes:[[14,11,2],[33,11,3]], boxes:[], plates:[], doors:[],
+  hearts:[[11,9],[16,9],[25,8],[35,9],[47,8]],
+  a:[2,11], b:[5,11], exit:[53,9], cps:[[24,10],[36,11]], chest:[46,9], msg:'Ən qaranlıq yerdə də işığım sənsən ✨',
+  signs:[{x:5,y:8,t:'Fənər Shafag-dadır.\nElshan, ondan aralı düşmə!'}]}
 ];
 
 /* ---------- vəziyyət ---------- */
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const NAMES=['Shafag','Elshan'];
 let G=null, state='menu', camX=0, camY=0, ME=0;
-const inp={l:0,r:0,j:0,buf:0};
-const save={stars:{},code:'',role:-1};
+const inp={l:0,r:0,j:0,h:0,buf:0};
+const NOIN={l:0,r:0,j:0,h:0,buf:0};
+const save={stars:{},code:'',role:-1,st:{kiss:0,hug:0,hearts:0,secs:0,levels:0,chests:0}};
 try{ Object.assign(save,JSON.parse(localStorage.getItem('ipli.on.v1')||'{}')); }catch(e){}
 const persist=()=>{ try{ localStorage.setItem('ipli.on.v1',JSON.stringify(save)); }catch(e){} };
+save.st=Object.assign({kiss:0,hug:0,hearts:0,secs:0,levels:0,chests:0},save.st||{});
+const stat=(k,v=1)=>{ save.st[k]=(save.st[k]||0)+v; if(k!=='secs') persist(); };
 
 function mkPlayer(i,tx,ty){ return {i,x:(tx+.5)*T,y:(ty+1)*T-14,w:26,h:28,vx:0,vy:0,onGround:false,coy:0,cut:true,dir:0,face:i?-1:1,
   spd:i?205:228, jv:i?540:650, push:i===1, isP:true, taut:false, squash:0, happy:0, blink:2+Math.random()*3}; }
@@ -248,7 +281,12 @@ function loadLevel(n){
     hs:L.hearts.map(([x,y])=>({x:(x+.5)*T,y:(y+.5)*T,got:false,ph:Math.random()*6})),
     cps:L.cps.map(([x,y])=>({x:(x+.5)*T,y:(y+1)*T-14,on:false})),
     exit:{x:L.exit[0]*T-8,y:(L.exit[1]-1)*T,w:T+16,h:2*T},
+    chests:L.chest?[{x:(L.chest[0]+.5)*T,y:(L.chest[1]+1)*T-12,open:false,msg:L.msg||''}]:[],
+    mps:(L.mps||[]).map(m=>({...m,w:m.w*T,h:14,x:0,y:m.y*T})),
+    lift:L.lift?{x:L.lift.x*T,w:L.lift.w*T,h:14,y0:L.lift.y0*T,y1:L.lift.y1*T,y:L.lift.y0*T,ty:L.lift.y0*T}:null,
+    clock:0,close:0,hold:false,hugT:0,endT:0,
     cp:{x:(A.x+B.x)/2,y:A.y}};
+  platPos(G.mps,0);
   camX=(A.x+B.x)/2; camY=WORLD_H/2;
 }
 
@@ -264,6 +302,8 @@ function solidsNear(b){
     if(v===1) out.push({x:tx*T,y:ty*T,w:T,h:T}); else if(v===2) out.push({x:tx*T,y:ty*T+T/2,w:T,h:T/2});
   }
   G.doors.forEach(d=>{ if(!d.open) out.push(d); });
+  G.mps.forEach(m=>out.push({x:m.x,y:m.y,w:m.w,h:m.h}));
+  if(G.lift) out.push({x:G.lift.x,y:G.lift.y,w:G.lift.w,h:G.lift.h});
   G.boxes.forEach(bx=>{ if(bx!==b) out.push({x:bx.x-bx.w/2,y:bx.y-bx.h/2,w:bx.w,h:bx.h,box:bx}); });
   return out;
 }
@@ -276,6 +316,20 @@ function moveX(b,dx){ if(!dx) return; b.x+=dx;
 function moveY(b,dy,ground=true){ if(!dy) return; b.y+=dy;
   for(const r of solidsNear(b)){ if(!ov(b,r)) continue;
     if(dy>0){ b.y=r.y-b.h/2; if(ground) b.onGround=true; if(b.vy>0) b.vy=0; } else { b.y=r.y+r.h+b.h/2; if(b.vy<0) b.vy=0; } } }
+
+/* ---------- hərəkət edən platformalar və lift ---------- */
+function platPos(list,t){ list.forEach(m=>{ const a=2*Math.PI*t/m.per+m.ph; m.x=m.cx*T+m.ax*T*Math.sin(a)-m.w/2; m.y=m.y; }); }
+const standing=(p,r)=>p.onGround&&p.x+p.w/2>r.x+1&&p.x-p.w/2<r.x+r.w-1&&Math.abs(p.y+p.h/2-r.y)<4;
+function platStep(dt,me,P){
+  const items=G.mps.map(m=>({o:m,x:m.x,y:m.y,w:m.w,on:standing(me,m)}));
+  let lon=false, ly0=0; if(G.lift){ lon=standing(me,G.lift); ly0=G.lift.y; }
+  G.clock+=dt; platPos(G.mps,G.clock);
+  if(G.lift){ const L=G.lift;
+    if(ME===0){ const pOn=P.onGround&&P.x>L.x-4&&P.x<L.x+L.w+4&&Math.abs(P.y+14-L.y)<10; L.y=lon&&pOn?Math.max(L.y1,L.y-70*dt):Math.min(L.y0,L.y+45*dt); }
+    else L.y=approach(L.y,L.ty,140*dt);
+    if(lon&&L.y!==ly0) moveY(me,L.y-ly0,true); }
+  items.forEach(it=>{ if(!it.on) return; const dx=it.o.x-it.x; if(dx) moveX(me,dx); });
+}
 
 /* ---------- yeniləmə ---------- */
 const approach=(v,t,d)=>v<t?Math.min(v+d,t):Math.max(v-d,t);
@@ -326,10 +380,12 @@ function hazard(p){
 function die(remote){ if(state!=='play'&&state!=='pause') return; if(state==='pause') show(null); state='dying'; G.dieT=0.85; G.falls++;
   G.p.forEach(p=>{ for(let i=0;i<8;i++) part('spark',p.x,p.y,(Math.random()-.5)*260,-Math.random()*240,.6,i%2?'#fff':'#FFB3C8'); });
   if(!remote) send('die',{n:G.n}); }
-function respawn(){ const c=G.cp, me=G.p[ME]; me.x=c.x+(ME?16:-16); me.y=c.y; me.vx=me.vy=0; me.onGround=false; me.taut=false; me.squash=0; me.climb=false;
-  NET.buf=[]; const P=G.p[1-ME]; P.x=c.x+(ME?-16:16); P.y=c.y; P.vx=P.vy=0;
-  G.rope=ROPE; inp.buf=0; state='play'; }
-function gotHeart(i,remote){ const h=G.hs[i]; if(!h||h.got) return; h.got=true; G.hearts++;
+function respawn(){ const c=G.cp, me=G.p[ME]; me.x=c.x+(ME?11:-11); me.y=c.y; me.vx=me.vy=0; me.onGround=false; me.taut=false; me.squash=0; me.climb=false;
+  NET.buf=[]; const P=G.p[1-ME]; P.x=c.x+(ME?-11:11); P.y=c.y; P.vx=P.vy=0;
+  G.rope=ROPE; inp.buf=0; state='play';
+  // qayıdanda qucaqlaşma: "My Shayla 💗"
+  G.hugT=1.6; stat('hug'); for(let k=0;k<12;k++) part('heart',c.x,c.y-14,(Math.random()-.5)*200,-Math.random()*200-30,1,'#FF9DB8'); }
+function gotHeart(i,remote){ const h=G.hs[i]; if(!h||h.got) return; h.got=true; G.hearts++; stat('hearts');
   for(let k=0;k<10;k++) part('heart',h.x,h.y,(Math.random()-.5)*220,-Math.random()*220-40,.9,'#FF6F9C');
   if(!remote){ G.p[ME].happy=1.2; send('h',{n:G.n,i}); } }
 function reachCp(i,remote){ const c=G.cps[i]; if(!c||c.on) return; c.on=true; G.cp={x:c.x,y:c.y};
@@ -351,42 +407,72 @@ function applyPartner(){ const s=partnerSample(); if(!s) return; const P=G.p[1-M
   P.x=s.x; P.y=s.y; P.vx=s.vx; P.vy=s.vy; P.onGround=!!s.g; P.dir=s.d||0; if(s.d) P.face=s.d; P.climb=!!s.c; P.ropeL=s.rp; P.plates=s.pl||[];
   if(s.hp&&P.happy<=0) P.happy=0.6;
   if(ME===0&&s.bx) G.boxes.forEach((b,i)=>{ if(s.bx[i]){ b.x=s.bx[i][0]; b.y=s.bx[i][1]; } });
-  if(ME===1&&s.k&&!G.kissed) doKiss(true);
+  P.hh=!!s.hh;
+  if(ME===1&&s.ks&&!G.kissed) doKiss(true);
+  if(ME===1&&s.ck!=null){ if(Math.abs(s.ck-G.clock)>0.3) G.clock=s.ck; else G.clock+=(s.ck-G.clock)*0.02; }
+  if(ME===1&&G.lift&&s.ly!=null) G.lift.ty=s.ly;
+  if(ME===1&&s.ch) s.ch.forEach((v,i)=>{ if(v&&G.chests[i]&&!G.chests[i].open) openChest(i,true); });
   if(ME===1&&s.lv!=null){ const was=G.power; G.love=s.lv; G.power=s.pw; if(was<=0&&s.pw>0) loveBurst(); G.time=s.tm; } }
 /* öpüş: hər səviyyə Shafag Elshan-ı öpəndən sonra başlayır */
 function doKiss(remote){ if(G.kissed) return; G.kissed=true; const [A,B]=G.p; A.kiss=B.kiss=1.8; G.banner=0; G.kissBanner=1.8;
   const mx=(A.x+B.x)/2, my=(A.y+B.y)/2-10;
   G.parts.push({kind:'emoji',e:'💋',x:mx,y:my-6,vx:0,vy:-70,life:1.4,max:1.4,c:'#fff',r:0});
   for(let i=0;i<22;i++) part('heart',mx,my,(Math.random()-.5)*300,-Math.random()*300-40,1.1,i%3?'#FF6F9C':'#FF9DB8');
-  A.squash=B.squash=0.25; if(!remote) send('kiss',{n:G.n}); }
+  A.squash=B.squash=0.25; stat('kiss'); if(!remote) send('kiss',{n:G.n}); }
+/* səviyyə sonu: çıxışda öpüş, sonra qələbə */
+function endKiss(remote){ if(G.endT>0||state==='win') return; G.endT=1.7; const [A,B]=G.p; A.kiss=B.kiss=1.8;
+  const mx=(A.x+B.x)/2, my=(A.y+B.y)/2-10;
+  G.parts.push({kind:'emoji',e:'💋',x:mx,y:my-6,vx:0,vy:-60,life:1.5,max:1.5,c:'#fff',r:0});
+  for(let w=0;w<3;w++) for(let i=0;i<16;i++){ const a=Math.random()*Math.PI*2, sp=120+Math.random()*180; part('heart',mx+(w-1)*40,my-60-w*14,Math.cos(a)*sp,Math.sin(a)*sp-120,1.3,['#FF6F9C','#FFBE2E','#B57BFF'][w]); }
+  stat('kiss'); if(!remote) send('endkiss',{n:G.n}); }
+/* ürək sandığı: ikiniz eyni anda toxunanda açılır */
+function openChest(i,remote){ const c=G.chests[i]; if(!c||c.open) return; c.open=true; stat('chests');
+  for(let k=0;k<18;k++) part('heart',c.x,c.y-10,(Math.random()-.5)*240,-Math.random()*260-40,1.1,k%2?'#FF6F9C':'#FFBE2E');
+  toast(c.msg); if(!remote) send('chest',{n:G.n,i}); }
+let toastT=0;
+function toast(txt){ const el=document.getElementById('toast'); document.getElementById('toasttxt').textContent=txt; el.hidden=false; el.style.animation='none'; void el.offsetWidth; el.style.animation=''; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true,5200); }
+/* reaksiyalar: emoji başın üstündə çıxır */
+const EMOS=['😘','❤️','😂','😡'];
+function showEmo(i,e){ if(!G||!EMOS.includes(e)) return; const p=G.p[i]; p.emo=e; p.emoT=2.2; }
+let emoLast=0;
+function sendEmo(e){ if(!G||state==='menu'||state==='lobby') return; const t=Date.now(); if(t-emoLast<400) return; emoLast=t; showEmo(ME,e); send('emo',{e}); }
 function update(dt){
   partsStep(dt);
-  G.p.forEach(p=>{ if(p.kiss>0) p.kiss-=dt; }); if(G.kissBanner>0) G.kissBanner-=dt;
+  G.p.forEach(p=>{ if(p.kiss>0) p.kiss-=dt; if(p.emoT>0) p.emoT-=dt; }); if(G.kissBanner>0) G.kissBanner-=dt; if(G.hugT>0) G.hugT-=dt;
   if(G.banner>0) G.banner-=dt;
   const me=G.p[ME], P=G.p[1-ME];
   applyPartner(); P.blink-=dt; if(P.blink<-0.12) P.blink=2+Math.random()*3; if(P.happy>0) P.happy-=dt;
   if(state==='dying'){ G.dieT-=dt; if(G.dieT<=0) respawn(); return; }
   if(state!=='play'&&state!=='pause') return;
-  const k=state==='pause'?{l:0,r:0,j:0,buf:0}:inp;
+  let k=state==='pause'?NOIN:inp;
+  if(G.hugT>0.5||G.endT>0) k=NOIN;
   if(!G.kissed){ // öpüşə qədər yalnız Shafag hərəkət edir
-    stepPlayer(me,ME===0?k:{l:0,r:0,j:0,buf:0},dt); if(ME===1) G.boxes.forEach(b=>stepBox(b,dt)); stepRope(dt);
+    stepPlayer(me,ME===0?k:NOIN,dt); if(ME===1) G.boxes.forEach(b=>stepBox(b,dt)); stepRope(dt);
     if(ME===0&&Math.hypot(P.x-me.x,P.y-me.y)<34&&Math.abs(P.y-me.y)<20) doKiss();
     return; }
   if(ME===0) G.time+=dt;
+  stat('secs',dt); if((G.persistT=(G.persistT||0)+dt)>10){ G.persistT=0; persist(); }
+  platStep(dt,me,P);
   stepPlayer(me,k,dt);
   if(ME===1) G.boxes.forEach(b=>stepBox(b,dt));
   const d=stepRope(dt);
+  if(G.endT>0){ G.endT-=dt; if(G.endT<=0&&ME===0) win(); return; }
   if(hazard(me)){ die(); return; }
+  // əl-ələ: ikiniz də 🫶 saxlayanda və yan-yana olanda
+  G.hold=!!(inp.h&&P.hh&&d<50&&Math.abs(me.y-P.y)<24);
+  // utanma: uzun müddət yaxın durduqca yanaqlar qızarır
+  G.close=d<70?Math.min(4,G.close+dt):Math.max(0,G.close-dt*2);
+  G.chests.forEach((c,i)=>{ if(!c.open&&ME===0&&[me,P].every(q=>Math.abs(q.x-c.x)<40&&Math.abs(q.y-c.y)<40)) openChest(i); });
   G.hs.forEach((h,i)=>{ if(!h.got&&Math.hypot(me.x-h.x,me.y-h.y)<24) gotHeart(i); });
   G.cps.forEach((c,i)=>{ if(!c.on&&Math.abs(me.x-c.x)<22&&Math.abs(me.y-c.y)<40) reachCp(i); });
   G.plates.forEach((pl,i)=>{ pl.mine=me.onGround&&me.x+me.w/2>pl.x&&me.x-me.w/2<pl.x+pl.w&&Math.abs((me.y+me.h/2)-pl.y)<12; pl.on=pl.mine||!!(P.plates&&P.plates[i]); });
   G.doors.forEach((dr,i)=>{ if(!dr.open&&G.plates.length&&G.plates.every(pl=>pl.on)) openDoor(i); if(dr.open) dr.t=Math.min(1,dr.t+dt*2); });
-  if(ME===0){ if(d<85) G.love=Math.min(100,G.love+22*dt); else if(d>170) G.love=Math.max(0,G.love-9*dt);
+  if(ME===0){ if(d<85) G.love=Math.min(100,G.love+22*dt*(G.hold?2:1)); else if(d>170) G.love=Math.max(0,G.love-9*dt);
     if(G.love>=100&&G.power<=0){ G.power=6; G.love=0; loveBurst(); }
     if(G.power>0) G.power=Math.max(0,G.power-dt); }
   if(G.power>0&&Math.random()<.35){ const p=G.p[Math.random()<.5?0:1]; part('spark',p.x+(Math.random()-.5)*24,p.y+(Math.random()-.5)*24,0,-40,.5,'#FFD45E'); }
   const e=G.exit, inE=p=>p.x>e.x&&p.x<e.x+e.w&&p.y>e.y&&p.y<e.y+e.h+4;
-  if(ME===0&&inE(me)&&inE(P)) win();
+  if(ME===0&&inE(me)&&inE(P)) endKiss();
 }
 
 /* ---------- hissəciklər ---------- */
@@ -398,13 +484,13 @@ const fmt=s=>{ s=Math.floor(s); return Math.floor(s/60)+':'+String(s%60).padStar
 function win(m,remote){
   if(state==='win') return;
   if(!remote){ m={tm:+G.time.toFixed(1),fl:G.falls,hs:G.hearts}; send('win',{n:G.n,...m}); }
-  state='win'; const all=m.hs===G.hs.length, fast=m.tm<=G.L.par, st=1+(all?1:0)+(fast?1:0);
+  state='win'; stat('levels'); const all=m.hs===G.hs.length, fast=m.tm<=G.L.par, st=1+(all?1:0)+(fast?1:0);
   save.stars[G.n]=Math.max(save.stars[G.n]||0,st); persist();
   document.getElementById('wstars').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'on':''}">★</span>`).join('');
   document.getElementById('wstats').innerHTML=`<span>⏱ ${fmt(m.tm)} / ${fmt(G.L.par)}</span><span>💖 ${m.hs}/${G.hs.length}</span><span>Yıxılma: ${m.fl}</span>`;
   const last=G.n===LEVELS.length-1;
   document.getElementById('wnext').hidden=last;
-  const note=document.getElementById('wnote'); note.hidden=!last; note.textContent='Hələlik bu qədər! Yeni səviyyələr tezliklə 💞';
+  const note=document.getElementById('wnote'); note.hidden=!last; note.textContent='Bütün səviyyələri birlikdə keçdiniz! Yeniləri tezliklə 💞';
   document.getElementById('wtitle').textContent=st===3?'Mükəmməl komanda! 💞':'Bacardınız! 💞';
   show('win');
 }
@@ -442,7 +528,7 @@ function drawRope(A,B){
 }
 function drawPlayer(p,o){
   const dead=state==='dying', love=G.power>0;
-  const mood=dead?'dead':(love||p.kiss>0)?'love':(p.happy>0||(!G.kissed&&p.i===1))?'happy':(p.vy>520||(p.taut&&p.y>o.y+20))?'scared':'idle';
+  const mood=dead?'dead':(love||p.kiss>0||G.hugT>0)?'love':(p.happy>0||G.hold||(!G.kissed&&p.i===1))?'happy':(p.vy>520||(p.taut&&p.y>o.y+20))?'scared':'idle';
   const sx=1+p.squash*.6, sy=1-p.squash*.6, R=15;
   ctx.save(); ctx.translate(p.x,p.y+R*(1-sy)); ctx.scale(sx,sy);
   if(love){ ctx.fillStyle='rgba(255,210,90,.35)'; ctx.beginPath(); ctx.arc(0,0,R+7+Math.sin(performance.now()/120)*2,0,7); ctx.fill(); }
@@ -453,7 +539,9 @@ function drawPlayer(p,o){
   if(p.i===0){ ctx.fillStyle='#E23D72'; ctx.save(); ctx.translate(6,-13); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-8,-5); ctx.lineTo(-8,5); ctx.closePath(); ctx.moveTo(0,0); ctx.lineTo(8,-5); ctx.lineTo(8,5); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(0,0,2.6,0,7); ctx.fill(); ctx.restore(); }
   else { ctx.strokeStyle='#2E78D2'; ctx.lineWidth=2.5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(-2,-14); ctx.quadraticCurveTo(2,-22,6,-16); ctx.stroke(); }
   const lx=clamp(p.vx/260,-1,1)*2.5+(p.dir===0?(o.x>p.x?1:-1)*1:0), ly=clamp(p.vy/600,-1,1)*1.5;
-  ctx.fillStyle='rgba(255,90,130,.35)'; ctx.beginPath(); ctx.ellipse(-9,5,3.4,2.2,0,0,7); ctx.ellipse(9,5,3.4,2.2,0,0,7); ctx.fill();
+  const bl=Math.min(1,G.close/3);
+  ctx.fillStyle=`rgba(255,70,120,${.32+.45*bl})`; ctx.beginPath(); ctx.ellipse(-9,5,3.4+bl*1.4,2.2+bl*.8,0,0,7); ctx.ellipse(9,5,3.4+bl*1.4,2.2+bl*.8,0,0,7); ctx.fill();
+  if(bl>.6){ ctx.strokeStyle='rgba(226,61,114,.7)'; ctx.lineWidth=1.1; [-9,9].forEach(cx=>{ for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(cx+i*2.2-1,4); ctx.lineTo(cx+i*2.2+1,6.5); ctx.stroke(); } }); }
   const ink='#2B1830';
   if(mood==='dead'){ ctx.strokeStyle=ink; ctx.lineWidth=2.2; [-5.5,5.5].forEach(ex=>{ ctx.beginPath(); ctx.moveTo(ex-3,-5); ctx.lineTo(ex+3,1); ctx.moveTo(ex+3,-5); ctx.lineTo(ex-3,1); ctx.stroke(); }); ctx.beginPath(); ctx.arc(0,8,3,Math.PI,0); ctx.stroke(); }
   else if(mood==='love'){ drawHeart(-5.5+lx,-2,9,'#E23D72'); drawHeart(5.5+lx,-2,9,'#E23D72'); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(lx,5,4,0.15*Math.PI,.85*Math.PI); ctx.stroke(); }
@@ -496,19 +584,43 @@ function render(dt){
   G.hs.forEach(h=>{ if(!h.got) drawHeart(h.x,h.y+Math.sin(t*3+h.ph)*3,20,'#FF4F86'); });
   // qutular
   G.boxes.forEach(b=>{ const x=b.x-b.w/2, y=b.y-b.h/2; ctx.fillStyle='#D9A066'; rr(x,y,b.w,b.h,5); ctx.fill(); ctx.strokeStyle='#A9733F'; ctx.lineWidth=3; ctx.strokeRect(x+5,y+5,b.w-10,b.h-10); ctx.beginPath(); ctx.moveTo(x+6,y+6); ctx.lineTo(x+b.w-6,y+b.h-6); ctx.stroke(); });
-  drawRope(A,B); drawPlayer(A,B); drawPlayer(B,A);
+  // hərəkət edən platformalar və lift
+  G.mps.forEach(m=>{ ctx.fillStyle='#B57BFF'; rr(m.x,m.y,m.w,m.h,6); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.35)'; rr(m.x+4,m.y+3,m.w-8,4,2); ctx.fill(); });
+  if(G.lift){ const L=G.lift; ctx.strokeStyle='rgba(123,90,128,.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(L.x+6,L.y); ctx.lineTo(L.x+6,L.y1-40); ctx.moveTo(L.x+L.w-6,L.y); ctx.lineTo(L.x+L.w-6,L.y1-40); ctx.stroke();
+    ctx.fillStyle='#FFB347'; rr(L.x,L.y,L.w,L.h,5); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='700 10px Poppins, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('LIFT ⇅',L.x+L.w/2,L.y+7); }
+  // ürək sandıqları
+  G.chests.forEach(c=>{ const x=c.x-14, y=c.y-12; ctx.fillStyle=c.open?'#FFC2D3':'#FF6F9C'; rr(x,y+6,28,18,4); ctx.fill();
+    ctx.save(); if(c.open){ ctx.translate(x,y+6); ctx.rotate(-.6); ctx.translate(-x,-(y+6)); } ctx.fillStyle='#E23D72'; rr(x-1,y,30,9,4); ctx.fill(); ctx.restore();
+    if(!c.open) drawHeart(c.x,c.y+4,11,'#fff'); else { ctx.fillStyle='rgba(255,190,46,.35)'; ctx.beginPath(); ctx.arc(c.x,c.y-6,20+Math.sin(t*4)*3,0,7); ctx.fill(); } });
+  drawRope(A,B);
+  // qucaqlaşma və əl-ələ
+  if(G.hugT>0||G.hold){ const L=A.x<=B.x?A:B, R=L===A?B:A, my=(A.y+B.y)/2+4;
+    ctx.strokeStyle=G.hugT>0?'#E23D72':'#C2557E'; ctx.lineWidth=3; ctx.lineCap='round';
+    if(G.hugT>0){ ctx.beginPath(); ctx.arc(R.x,my,16,Math.PI*.7,Math.PI*1.25); ctx.stroke(); ctx.beginPath(); ctx.arc(L.x,my,16,-Math.PI*.25,Math.PI*.3); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(L.x+12,my); ctx.quadraticCurveTo((L.x+R.x)/2,my+8,R.x-12,my); ctx.stroke(); ctx.fillStyle='#FFC2D3'; ctx.beginPath(); ctx.arc((L.x+R.x)/2,my+4,4,0,7); ctx.fill(); } }
+  drawPlayer(A,B); drawPlayer(B,A);
+  if(G.hugT>0){ const a=Math.min(1,G.hugT*2), mx=(A.x+B.x)/2, my=Math.min(A.y,B.y)-58-(1.6-G.hugT)*10; ctx.globalAlpha=a; ctx.font='italic 800 16px Poppins, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=5; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.strokeText('My Shayla 💗',mx,my); ctx.fillStyle='#E23D72'; ctx.fillText('My Shayla 💗',mx,my); ctx.globalAlpha=1; }
   // adlar başların üstündə
   ctx.font='700 12px Poppins, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineJoin='round';
   { const lx=G.p.map(p=>p.x), wd=NAMES.map(n=>ctx.measureText(n).width), L=G.p[0].x<=G.p[1].x?0:1, R=1-L, gap=lx[R]-lx[L]-(wd[L]+wd[R])/2-6;
     if(gap<0){ lx[L]+=gap/2; lx[R]-=gap/2; } // yaxın olanda adlar üst-üstə düşməsin
     G.p.forEach((p,i)=>{ const y=Math.min(G.p[0].y,G.p[1].y)-(Math.abs(G.p[0].y-G.p[1].y)<40?27:0); const yy=gap<0?y:p.y-27;
       ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.strokeText(NAMES[i],lx[i],yy); ctx.fillStyle=i?'#2F7BD9':'#D9426F'; ctx.fillText(NAMES[i],lx[i],yy); }); }
+  // reaksiyalar
+  G.p.forEach(p=>{ if(!(p.emoT>0)) return; const a=Math.min(1,p.emoT*2), bob=Math.sin(performance.now()/180)*2, rise=(2.2-p.emoT)*6; ctx.globalAlpha=a; ctx.font='26px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(p.emo,p.x,p.y-52-rise+bob); ctx.globalAlpha=1; });
   G.parts.forEach(q=>{ const a=Math.max(0,q.life/q.max);
     if(q.kind==='emoji'){ ctx.globalAlpha=Math.min(1,a*1.5); ctx.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(q.e,q.x,q.y); ctx.globalAlpha=1; }
     else if(q.kind==='heart') drawHeart(q.x,q.y,12,q.c,a); else if(q.kind==='dust'){ ctx.fillStyle=`rgba(255,255,255,${a*.8})`; ctx.beginPath(); ctx.arc(q.x,q.y,3+(1-a)*4,0,7); ctx.fill(); }
     else { ctx.globalAlpha=a; ctx.fillStyle=q.c; ctx.fillRect(q.x-2,q.y-2,4,4); ctx.globalAlpha=1; } });
   // ekran mətni
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(G.L.dark){ // qaranlıq səviyyə: fənər Shafag-da
+    const oc=darkCv||(darkCv=document.createElement('canvas')); if(oc.width!==cv.width||oc.height!==cv.height){ oc.width=cv.width; oc.height=cv.height; }
+    const o=oc.getContext('2d'); o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation='source-over'; o.clearRect(0,0,oc.width,oc.height); o.fillStyle='rgba(18,8,30,.93)'; o.fillRect(0,0,oc.width,oc.height);
+    o.globalCompositeOperation='destination-out';
+    const hole=(p,r)=>{ const x=((p.x-camX)*sc+cw/2)*dpr, y=((p.y-camY)*sc+ch/2)*dpr, R=r*sc*dpr, g=o.createRadialGradient(x,y,R*.25,x,y,R); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)'); o.fillStyle=g; o.beginPath(); o.arc(x,y,R,0,7); o.fill(); };
+    hole(A,175+Math.sin(performance.now()/300)*5); hole(B,55);
+    ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(oc,0,0); ctx.setTransform(dpr,0,0,dpr,0,0); }
   if(G.banner>0&&(state==='play'||state==='dying')){ const a=Math.min(1,G.banner); ctx.globalAlpha=a; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.font='italic 800 34px Poppins, system-ui, sans-serif'; ctx.shadowColor='rgba(160,40,90,.35)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4; ctx.fillStyle='#fff';
     const s=`${G.n+1} · ${G.L.name}`; ctx.fillText(s,cw/2,ch*.3); ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.globalAlpha=1; }
@@ -517,6 +629,7 @@ function render(dt){
   if(G.kissBanner>0) big('Mwah! 💋 Başlayın!',Math.min(1,G.kissBanner*1.5),ch*.3,Math.min(34,cw/14));
 }
 
+let darkCv=null;
 /* ---------- HUD ---------- */
 let hudKey='';
 function hud(){ if(!G||state==='menu') return; const k=[Math.round(G.love),G.power>0?Math.ceil(G.power):0,G.hearts].join(); if(k===hudKey) return; hudKey=k;
@@ -543,7 +656,7 @@ async function netOpen(name){ netClose();
   else { const bc=new BroadcastChannel(name); bc.onmessage=e=>netRecv(e.data); NET.send=m=>{ try{ bc.postMessage(m); }catch(e){} }; NET.close=()=>bc.close(); }
   NET.inRoom=true; }
 function netClose(){ if(NET.close) NET.close(); NET.send=null; NET.close=null; NET.partner=null; NET.lastSeen=0; NET.inRoom=false; NET.buf=[]; }
-function send(k,o={}){ if(NET.send) NET.send({k,id:MYID,r:ME,...o}); }
+function send(k,o={}){ if(NET.send) NET.send({...o,k,id:MYID,r:ME}); }
 const inLobby=()=>state==='menu'||state==='lobby';
 const hiMsg=()=>({j:NET.joinedAt,st:inLobby()?'menu':'game',n:G&&!inLobby()?G.n:-1});
 const online=()=>NET.partner&&Date.now()-NET.lastSeen<4000;
@@ -564,26 +677,32 @@ function netRecv(m){ if(!m||m.id===MYID||typeof m.k!=='string') return;
     case 'cp': if(G&&m.n===G.n) reachCp(m.i,true); break;
     case 'door': if(G&&m.n===G.n) openDoor(m.i,true); break;
     case 'kiss': if(G&&m.n===G.n) doKiss(true); break;
+    case 'endkiss': if(G&&m.n===G.n) endKiss(true); break;
+    case 'chest': if(G&&m.n===G.n) openChest(m.i,true); break;
+    case 'emo': if(G&&typeof m.e==='string') showEmo(1-ME,m.e); break;
     case 'win': if(G&&m.n===G.n&&state!=='menu') win({tm:+m.tm||0,fl:+m.fl||0,hs:+m.hs||0},true); break;
     case 'menu': lobby(true); break;
     case 'bye': NET.partner=null; NET.lastSeen=0; lobbyRefresh(); break; } }
 function snap(){ const me=G.p[ME], r=v=>Math.round(v*10)/10;
-  const o={n:G.n,x:r(me.x),y:r(me.y),vx:Math.round(me.vx),vy:Math.round(me.vy),g:me.onGround?1:0,d:me.dir,c:me.climb?1:0,rp:Math.round(G.rope),hp:me.happy>0?1:0,pl:G.plates.map(pl=>pl.mine?1:0)};
-  if(ME===1) o.bx=G.boxes.map(b=>[Math.round(b.x),Math.round(b.y)]); else { o.lv=Math.round(G.love); o.pw=+G.power.toFixed(2); o.tm=+G.time.toFixed(1); o.k=G.kissed?1:0; }
+  const o={n:G.n,x:r(me.x),y:r(me.y),vx:Math.round(me.vx),vy:Math.round(me.vy),g:me.onGround?1:0,d:me.dir,c:me.climb?1:0,rp:Math.round(G.rope),hp:me.happy>0?1:0,hh:inp.h?1:0,pl:G.plates.map(pl=>pl.mine?1:0)};
+  if(ME===1) o.bx=G.boxes.map(b=>[Math.round(b.x),Math.round(b.y)]); else { o.lv=Math.round(G.love); o.pw=+G.power.toFixed(2); o.tm=+G.time.toFixed(1); o.ks=G.kissed?1:0; o.ck=+G.clock.toFixed(2); if(G.lift) o.ly=Math.round(G.lift.y); o.ch=G.chests.map(c=>c.open?1:0); }
   return o; }
 setInterval(()=>{ if(NET.inRoom) send('hi',hiMsg()); lobbyRefresh(); },1000);
 addEventListener('pagehide',()=>{ if(NET.inRoom) send('bye'); });
 
 /* ---------- ekranlar ---------- */
 const scr=id=>document.getElementById(id);
-function show(id){ ['menu','pause','win'].forEach(s=>scr(s).hidden=s!==id); const playing=!id; scr('hud').hidden=!playing&&id!=='pause'&&id!=='win'; scr('pad').hidden=!(TOUCH&&playing); rotCheck(); }
+function show(id){ ['menu','pause','win'].forEach(s=>scr(s).hidden=s!==id); const playing=!id; scr('hud').hidden=!playing&&id!=='pause'&&id!=='win'; scr('pad').hidden=!(TOUCH&&playing); scr('emo').hidden=!playing; rotCheck(); }
 function joinView(err){ state='menu'; scr('join').hidden=false; scr('lobby').hidden=true; scr('jerr').textContent=err||''; show('menu'); if(!G) loadLevel(0); }
 function lobby(remote){ if(!remote&&NET.inRoom) send('menu'); state='lobby'; scr('join').hidden=true; scr('lobby').hidden=false; buildLevels(); lobbyRefresh(); show('menu'); }
 let lobKey='';
 function lobbyRefresh(){ if(state!=='lobby') { netMsg(); return; } const on=!!online(), k=on+'|'+NET.pst; if(k===lobKey) return; lobKey=k;
   scr('lstat').innerHTML=on?`<span class="dot on"></span>${NAMES[1-ME]} qoşuldu 💞<small>Səviyyəni seçin. İstənilən biriniz başlada bilər.</small>`:`<span class="dot"></span>${NAMES[1-ME]} gözlənilir…<small>O da eyni gizli kodu yazıb ${NAMES[1-ME]} personajını seçsin.</small>`;
-  scr('lvls').querySelectorAll('[data-l]').forEach(b=>{ b.disabled=!on||b.dataset.lock==='1'; }); }
-function buildLevels(){ lobKey='';
+  scr('lvls').querySelectorAll('[data-l]').forEach(b=>{ b.disabled=!on||b.dataset.lock==='1'; }); loveStats(); }
+function loveStats(){ const S=save.st, m=Math.floor(S.secs/60), h=Math.floor(m/60), tm=h?`${h} saat ${m%60} dəq`:`${m} dəq`;
+  scr('lovestats').innerHTML=`<span>💋 ${S.kiss} öpüş</span><span>🤗 ${S.hug} qucaqlaşma</span><span>💖 ${S.hearts} ürək</span><span>💌 ${S.chests} sandıq</span><span>⏱ ${tm} birlikdə</span>`; }
+function buildLevels(){ lobKey=''; loveStats();
+  scr('lvls').style.gridTemplateColumns=`repeat(${LEVELS.length},1fr)`;
   scr('lvls').innerHTML=LEVELS.map((L,i)=>{ const st=save.stars[i]||0, lock=false;
     return `<button type="button" class="lv" data-l="${i}" data-lock="${lock?1:0}"><span class="n">${lock?'🔒':i+1}</span><span class="t">${L.name}</span><span class="s">${[0,1,2].map(j=>`<span class="${j<st?'on':''}">★</span>`).join('')}</span></button>`; }).join('');
   scr('lvls').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l)); }
@@ -621,9 +740,10 @@ scr('wmenu').onclick=()=>lobby();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
 
 /* ---------- idarəetmə ---------- */
-const KM={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'j',ArrowUp:'j',Space:'j'};
+const KM={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'j',ArrowUp:'j',Space:'j',KeyH:'h',KeyE:'h'};
 addEventListener('keydown',e=>{ if(e.target&&e.target.tagName==='INPUT') return;
   if(e.code==='Escape'||e.code==='KeyP'){ if(state==='play') pause(); else if(state==='pause'){ state='play'; show(null); } return; }
+  const di=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code); if(di>=0&&!e.repeat){ sendEmo(EMOS[di]); return; }
   const k=KM[e.code]; if(!k) return; e.preventDefault(); if(k==='j'&&!inp.j) inp.buf=0.14; inp[k]=1; });
 addEventListener('keyup',e=>{ const k=KM[e.code]; if(k) inp[k]=0; });
 document.querySelectorAll('.pb').forEach(b=>{ const key=b.dataset.k, ids=new Set();
@@ -633,6 +753,7 @@ document.querySelectorAll('.pb').forEach(b=>{ const key=b.dataset.k, ids=new Set
   b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault()); });
 
+document.querySelectorAll('#emo [data-e]').forEach(b=>b.addEventListener('click',()=>sendEmo(b.dataset.e)));
 /* ---------- dövr ---------- */
 let acc=0, last=performance.now(), sendT=0;
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
